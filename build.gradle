@@ -19,6 +19,7 @@ ext {
     junitVersion = '5.10.2'
     mockitoVersion = '5.20.0'
     servletApiVersion = '6.0.0'
+    jacksonVersion = '2.18.2'
 }
 
 dependencies {
@@ -27,6 +28,8 @@ dependencies {
     implementation "org.postgresql:postgresql:${postgresqlVersion}"
     implementation "org.liquibase:liquibase-core:${liquibaseVersion}"
     implementation "com.zaxxer:HikariCP:${hikariVersion}"
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
 
     testImplementation "jakarta.servlet:jakarta.servlet-api:${servletApiVersion}"
     testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
