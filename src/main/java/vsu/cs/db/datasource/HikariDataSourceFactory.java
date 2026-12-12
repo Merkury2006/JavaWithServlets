@@ -14,6 +14,7 @@ public final class HikariDataSourceFactory implements DataSourceFactory {
 
         HikariConfig hikari = new HikariConfig();
         hikari.setJdbcUrl(config.url());
+        hikari.setDriverClassName("org.postgresql.Driver");
         hikari.setUsername(config.user());
         hikari.setPassword(config.password());
         hikari.setMaximumPoolSize(config.maxPoolSize());
