@@ -1,12 +1,11 @@
-FROM gradle:8.5-jdk21 AS build
+FROM gradle:8.13-jdk21 AS build
 WORKDIR /app
 COPY build.gradle settings.gradle ./
 COPY src ./src
-RUN gradle installDist -x test --no-daemon
+RUN gradle war --no-daemon -x test
 
-FROM eclipse-temurin:21-jre
-WORKDIR /app
-COPY --from=build /app/build/install/JavaWithServlets /app/
-RUN chmod +x bin/JavaWithServlets
-
-ENTRYPOINT ["bin/JavaWithServlets"]
+FROM tomcat:10.1-jdk21
+RUN rm -rf /usr/local/tomcat/webapps/*
+COPY --from=build /app/build/libs/autoservice.war /usr/local/tomcat/webapps/ROOT.war
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
