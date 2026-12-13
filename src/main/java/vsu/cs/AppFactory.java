@@ -20,7 +20,10 @@ import vsu.cs.repository.impl.jdbc.JdbcCarRepository;
 import vsu.cs.repository.impl.jdbc.JdbcClientRepository;
 import vsu.cs.repository.impl.jdbc.JdbcWorkOrderItemRepository;
 import vsu.cs.repository.impl.jdbc.JdbcWorkOrderRepository;
-import vsu.cs.service.*;
+import vsu.cs.service.CarService;
+import vsu.cs.service.ClientService;
+import vsu.cs.service.WorkOrderItemService;
+import vsu.cs.service.WorkOrderService;
 
 import javax.sql.DataSource;
 import java.util.List;

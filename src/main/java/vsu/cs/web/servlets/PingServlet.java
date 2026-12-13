@@ -1,4 +1,4 @@
-package vsu.cs.web;
+package vsu.cs.web.servlets;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

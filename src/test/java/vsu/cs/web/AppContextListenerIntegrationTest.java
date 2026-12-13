@@ -15,11 +15,6 @@ import vsu.cs.domain.Client;
 import vsu.cs.exception.RepositoryException;
 
 import javax.sql.DataSource;
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -53,7 +48,7 @@ class AppContextListenerIntegrationTest {
 
         listener.contextInitialized(new ServletContextEvent(context));
 
-        AppContainer container = (AppContainer) context.getAttribute(AppContextListener.CONTAINER_ATTRIBUTE);
+        AppContainer container = AppContextListener.container(context);
         assertNotNull(container);
 
         Client client = container.clientFacade.create("Иван", "+79990001122", "ivan@mail.ru");
@@ -68,37 +63,5 @@ class AppContextListenerIntegrationTest {
 
         assertNull(context.getAttribute(AppContextListener.CONTAINER_ATTRIBUTE));
         assertThrows(RepositoryException.class, () -> container.clientFacade.getAll());
-    }
-
-    private static final class FakeServletContext implements InvocationHandler {
-
-        private final Map<String, Object> attributes = new HashMap<>();
-
-        static ServletContext create() {
-            return (ServletContext) Proxy.newProxyInstance(
-                    AppContextListenerIntegrationTest.class.getClassLoader(),
-                    new Class<?>[]{ServletContext.class},
-                    new FakeServletContext());
-        }
-
-        @Override
-        public Object invoke(Object proxy, Method method, Object[] args) {
-            return switch (method.getName()) {
-                case "setAttribute" -> {
-                    attributes.put((String) args[0], args[1]);
-                    yield null;
-                }
-                case "getAttribute" -> attributes.get((String) args[0]);
-                case "removeAttribute" -> {
-                    attributes.remove((String) args[0]);
-                    yield null;
-                }
-                case "log" -> null;
-                case "toString" -> "FakeServletContext";
-                case "hashCode" -> System.identityHashCode(proxy);
-                case "equals" -> proxy == args[0];
-                default -> null;
-            };
-        }
     }
 }

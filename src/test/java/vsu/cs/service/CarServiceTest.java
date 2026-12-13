@@ -11,7 +11,10 @@ import vsu.cs.exception.ValidationException;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CarServiceTest {
     private AppContainer container;
@@ -55,6 +58,33 @@ class CarServiceTest {
     void createCar_badYear_throws() {
         assertThrows(ValidationException.class,
                 () -> container.carFacade.create(client.getId(), "Toyota", "Camry", "A123BC", 1800));
+    }
+
+    @Test
+    void updateCar_ok() {
+        Car car = container.carFacade.create(client.getId(), "Toyota", "Camry", "A123BC", 2020);
+
+        Car updated = container.carFacade.update(car.getId(), "Kia", "Rio", "B456CD", 2021);
+
+        assertEquals("Kia", updated.getBrand());
+        assertEquals("Rio", updated.getModel());
+        assertEquals("B456CD", updated.getPlateNumber());
+        assertEquals(2021, updated.getYear());
+        assertEquals(client.getId(), updated.getClientId());
+    }
+
+    @Test
+    void updateCar_missingCar_throws() {
+        assertThrows(EntityNotFoundException.class,
+                () -> container.carFacade.update(999L, "Kia", "Rio", "B456CD", 2021));
+    }
+
+    @Test
+    void updateCar_badYear_throws() {
+        Car car = container.carFacade.create(client.getId(), "Toyota", "Camry", "A123BC", 2020);
+
+        assertThrows(ValidationException.class,
+                () -> container.carFacade.update(car.getId(), "Kia", "Rio", "B456CD", 1800));
     }
 
     @Test

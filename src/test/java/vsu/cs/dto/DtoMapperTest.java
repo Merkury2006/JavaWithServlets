@@ -7,7 +7,7 @@ import vsu.cs.dto.console.DtoMapper;
 import vsu.cs.dto.console.response.CarResponse;
 import vsu.cs.dto.console.response.ClientResponse;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DtoMapperTest {
 

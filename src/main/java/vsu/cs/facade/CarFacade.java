@@ -16,6 +16,10 @@ public final class CarFacade {
         return carService.createCar(clientId, brand, model, plateNumber, year);
     }
 
+    public Car update(Long id, String brand, String model, String plateNumber, int year) {
+        return carService.updateCar(id, brand, model, plateNumber, year);
+    }
+
     public List<Car> getByClient(Long clientId) {
         return carService.getCarsByClient(clientId);
     }

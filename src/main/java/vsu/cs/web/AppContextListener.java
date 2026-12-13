@@ -1,5 +1,6 @@
 package vsu.cs.web;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
@@ -22,13 +23,17 @@ public class AppContextListener implements ServletContextListener {
 
     private DataSource dataSource;
 
+    public static AppContainer container(ServletContext context) {
+        return (AppContainer) context.getAttribute(CONTAINER_ATTRIBUTE);
+    }
+
     @Override
     public void contextInitialized(ServletContextEvent event) {
         DatabaseConfig config = new EnvironmentConfigReader().read();
-        DataSource ds = createDataSource(config);
+        DataSource ds = this.createDataSource(config);
         this.dataSource = ds;
 
-        migrate(ds);
+        this.migrate(ds);
 
         AppContainer container = AppFactory.createJdbc(ds);
         event.getServletContext().setAttribute(CONTAINER_ATTRIBUTE, container);
@@ -36,14 +41,14 @@ public class AppContextListener implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent event) {
-        if (dataSource instanceof AutoCloseable closeable) {
+        if (this.dataSource instanceof AutoCloseable closeable) {
             try {
                 closeable.close();
             } catch (Exception e) {
                 event.getServletContext().log("Не удалось закрыть DataSource", e);
             }
         }
-        dataSource = null;
+        this.dataSource = null;
         event.getServletContext().removeAttribute(CONTAINER_ATTRIBUTE);
     }
 

@@ -7,7 +7,10 @@ import vsu.cs.domain.Client;
 import vsu.cs.exception.EntityNotFoundException;
 import vsu.cs.exception.ValidationException;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClientFacadeTest {
 

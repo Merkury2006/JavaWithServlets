@@ -1,0 +1,431 @@
+{
+  "info": {
+    "name": "Auto Service API",
+    "description": "Клиенты, машины, заказы и позиции. Порядок папок важен: Clients -> Cars -> Orders -> Errors -> Cleanup. Переменные clientId, carId, orderId, itemId сохраняются автоматически.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "clientId", "value": "1" },
+    { "key": "carId", "value": "1" },
+    { "key": "orderId", "value": "1" },
+    { "key": "itemId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Ping",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/ping" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('status=ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Create client",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Иван Петров\",\n  \"phone\": \"+79990001122\",\n  \"email\": \"ivan@mail.ru\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/clients"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('Location header', () => pm.response.to.have.header('Location'));",
+            "pm.collectionVariables.set('clientId', body.id);"
+          ]}}]
+        },
+        {
+          "name": "Get all clients",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('массив', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ]}}]
+        },
+        {
+          "name": "Get client by id",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients/{{clientId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('id совпадает', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('clientId'))));"
+          ]}}]
+        },
+        {
+          "name": "Update client",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Иван Сидоров\",\n  \"phone\": \"+79990003344\",\n  \"email\": \"ivan2@mail.ru\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/clients/{{clientId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('имя обновилось', () => pm.expect(pm.response.json().fullName).to.eql('Иван Сидоров'));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "Create car",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"brand\": \"Lada\",\n  \"model\": \"Vesta\",\n  \"plateNumber\": \"А123ВС77\",\n  \"year\": 2020\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/cars"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('Location header', () => pm.response.to.have.header('Location'));",
+            "pm.collectionVariables.set('carId', body.id);"
+          ]}}]
+        },
+        {
+          "name": "Get all cars",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/cars" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('массив', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ]}}]
+        },
+        {
+          "name": "Get car by id",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/cars/{{carId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('id совпадает', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('carId'))));"
+          ]}}]
+        },
+        {
+          "name": "Update car",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"Kia\",\n  \"model\": \"Rio\",\n  \"plateNumber\": \"В456ЕК77\",\n  \"year\": 2021\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/cars/{{carId}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('марка обновилась', () => pm.expect(body.brand).to.eql('Kia'));"
+          ]}}]
+        },
+        {
+          "name": "Get cars of client",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients/{{clientId}}/cars" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const cars = pm.response.json();",
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('машина клиента на месте', () => pm.expect(cars.some(c => c.id === Number(pm.collectionVariables.get('carId')))).to.be.true);"
+          ]}}]
+        },
+        {
+          "name": "Get orders of car",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/cars/{{carId}}/orders" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('массив', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"carId\": {{carId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('статус NEW', () => pm.expect(body.status).to.eql('NEW'));",
+            "pm.test('totalPrice = 0', () => pm.expect(body.totalPrice).to.eql(0));",
+            "pm.collectionVariables.set('orderId', body.id);"
+          ]}}]
+        },
+        {
+          "name": "Get all orders",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('массив', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ]}}]
+        },
+        {
+          "name": "Get orders by status NEW",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders?status=NEW" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const orders = pm.response.json();",
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('наш заказ в выборке', () => pm.expect(orders.some(o => o.id === Number(pm.collectionVariables.get('orderId')))).to.be.true);"
+          ]}}]
+        },
+        {
+          "name": "Get order by id",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders/{{orderId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('id совпадает', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('orderId'))));"
+          ]}}]
+        },
+        {
+          "name": "Add item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Замена масла\",\n  \"price\": 1000.0,\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('subtotal = 2000', () => pm.expect(body.subtotal).to.eql(2000));",
+            "pm.collectionVariables.set('itemId', body.id);"
+          ]}}]
+        },
+        {
+          "name": "Add item with zero quantity — 400",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Брак\",\n  \"price\": 100.0,\n  \"quantity\": 0\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));",
+            "pm.test('JSON с полем error', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+          ]}}]
+        },
+        {
+          "name": "Get items",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders/{{orderId}}/items" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const items = pm.response.json();",
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('позиция на месте', () => pm.expect(items.some(i => i.id === Number(pm.collectionVariables.get('itemId')))).to.be.true);"
+          ]}}]
+        },
+        {
+          "name": "Delete item",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/orders/{{orderId}}/items/{{itemId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ]}}]
+        },
+        {
+          "name": "Add item again",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Развал-схождение\",\n  \"price\": 1500.0,\n  \"quantity\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('itemId', pm.response.json().id);"
+          ]}}]
+        },
+        {
+          "name": "Change status NEW -> IN_PROGRESS",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"IN_PROGRESS\" }", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('статус IN_PROGRESS', () => pm.expect(pm.response.json().status).to.eql('IN_PROGRESS'));"
+          ]}}]
+        },
+        {
+          "name": "Change status IN_PROGRESS -> DONE",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"DONE\" }", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('статус DONE', () => pm.expect(pm.response.json().status).to.eql('DONE'));"
+          ]}}]
+        },
+        {
+          "name": "Get order with total",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders/{{orderId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const body = pm.response.json();",
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('totalPrice = 1500', () => pm.expect(body.totalPrice).to.eql(1500));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "404 — клиент не найден",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients/999999" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('404', () => pm.response.to.have.status(404));",
+            "pm.test('JSON с ошибкой', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+          ]}}]
+        },
+        {
+          "name": "404 — машина не найдена",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/cars/999999" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('404', () => pm.response.to.have.status(404));"
+          ]}}]
+        },
+        {
+          "name": "404 — машины несуществующего клиента",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients/999999/cars" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('404', () => pm.response.to.have.status(404));"
+          ]}}]
+        },
+        {
+          "name": "404 — заказ не найден",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders/999999" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('404', () => pm.response.to.have.status(404));"
+          ]}}]
+        },
+        {
+          "name": "400 — нечисловой id",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/clients/abc" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "400 — пустое имя клиента",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"\",\n  \"phone\": \"+7\",\n  \"email\": \"a@b.c\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/clients"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "400 — битый JSON",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"fullName\":", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/clients"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "400 — недопустимый год машины",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"brand\": \"Lada\",\n  \"model\": \"Vesta\",\n  \"plateNumber\": \"А123ВС77\",\n  \"year\": 1800\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/cars"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
+          ]}}]
+        },
+        {
+          "name": "404 — машина для несуществующего клиента",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clientId\": 999999,\n  \"brand\": \"Lada\",\n  \"model\": \"Vesta\",\n  \"plateNumber\": \"А123ВС77\",\n  \"year\": 2020\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/cars"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('404', () => pm.response.to.have.status(404));"
+          ]}}]
+        },
+        {
+          "name": "400 — неизвестный статус в query",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/orders?status=PENDING" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));",
+            "pm.test('JSON с ошибкой', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+          ]}}]
+        },
+        {
+          "name": "409 — запрещённый переход DONE -> NEW",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"NEW\" }", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('409', () => pm.response.to.have.status(409));",
+            "pm.test('JSON с ошибкой', () => pm.expect(pm.response.json().error).to.be.a('string'));"
+          ]}}]
+        },
+        {
+          "name": "409 — позиция в закрытый заказ",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Поздно\",\n  \"price\": 100.0,\n  \"quantity\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/items"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('409', () => pm.response.to.have.status(409));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete order",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/orders/{{orderId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ]}}]
+        },
+        {
+          "name": "Delete car",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/cars/{{carId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ]}}]
+        },
+        {
+          "name": "Delete client",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/clients/{{clientId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ]}}]
+        }
+      ]
+    }
+  ]
+}

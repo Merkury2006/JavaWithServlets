@@ -4,12 +4,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import vsu.cs.AppContainer;
 import vsu.cs.AppFactory;
-import vsu.cs.domain.*;
+import vsu.cs.domain.Car;
+import vsu.cs.domain.Client;
+import vsu.cs.domain.OrderStatus;
+import vsu.cs.domain.WorkOrder;
+import vsu.cs.domain.WorkOrderItem;
 import vsu.cs.exception.EntityNotFoundException;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class AutoServiceIntegrationTest {
 
