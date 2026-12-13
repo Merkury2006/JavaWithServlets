@@ -14,13 +14,13 @@ public class InMemoryWorkOrderItemRepository extends InMemoryRepository<WorkOrde
 
     @Override
     public List<WorkOrderItem> findByWorkOrderId(Long id) {
-        return this.storage.values().stream().filter(
+        return this.snapshot().stream().filter(
                 workOrderItem -> Objects.equals(workOrderItem.getWorkOrderId(), id)
         ).toList();
     }
 
     @Override
     public boolean deleteByWorkOrderId(Long id) {
-        return this.storage.values().removeIf(workOrderItem -> Objects.equals(workOrderItem.getWorkOrderId(), id));
+        return this.removeIf(workOrderItem -> Objects.equals(workOrderItem.getWorkOrderId(), id));
     }
 }

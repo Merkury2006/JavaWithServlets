@@ -79,6 +79,30 @@ class AppContextListenerTest {
         verify(context, never()).setAttribute(anyString(), any());
     }
 
+    @Test
+    @DisplayName("APP_STORAGE=memory поднимает контейнер без DataSource и миграций")
+    void startsInMemoryMode() {
+        ServletContext context = mock(ServletContext.class);
+
+        AppContextListener listener = new AppContextListener() {
+            @Override
+            protected String storageMode() {
+                return "memory";
+            }
+
+            @Override
+            protected DataSource createDataSource(DatabaseConfig config) {
+                throw new AssertionError("В memory-режиме DataSource не создаётся");
+            }
+        };
+
+        listener.contextInitialized(eventFor(context));
+        verify(context).setAttribute(eq(AppContextListener.CONTAINER_ATTRIBUTE), any(AppContainer.class));
+
+        listener.contextDestroyed(eventFor(context));
+        verify(context).removeAttribute(AppContextListener.CONTAINER_ATTRIBUTE);
+    }
+
     private static ServletContextEvent eventFor(ServletContext context) {
         ServletContextEvent event = mock(ServletContextEvent.class);
         when(event.getServletContext()).thenReturn(context);

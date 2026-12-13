@@ -14,6 +14,6 @@ public class InMemoryCarRepository extends InMemoryRepository<Car, Long> impleme
 
     @Override
     public List<Car> findByClientId(Long id) {
-        return this.storage.values().stream().filter(car -> Objects.equals(car.getClientId(), id)).toList();
+        return this.snapshot().stream().filter(car -> Objects.equals(car.getClientId(), id)).toList();
     }
 }

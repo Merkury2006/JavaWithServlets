@@ -67,6 +67,24 @@ class EnvironmentConfigReaderTest {
     }
 
     @Test
+    void storageModeDefaultsToJdbc() {
+        assertEquals("jdbc", reader.storageMode(Map.of()));
+    }
+
+    @Test
+    void readsStorageModeFromMap() {
+        assertEquals("memory", reader.storageMode(Map.of("APP_STORAGE", "memory")));
+    }
+
+    @Test
+    void readsStorageModeFromDotEnv(@TempDir Path dir) throws IOException {
+        Path dotEnv = dir.resolve(".env");
+        Files.writeString(dotEnv, "APP_STORAGE=memory\n");
+
+        assertEquals("memory", new EnvironmentConfigReader(dotEnv).storageMode());
+    }
+
+    @Test
     void rejectsNullMap() {
         assertThrows(NullPointerException.class,
                 () -> reader.read((Map<String, String>) null));

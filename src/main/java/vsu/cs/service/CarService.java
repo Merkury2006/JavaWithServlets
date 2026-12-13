@@ -28,7 +28,7 @@ public class CarService {
         return carRepository.save(new Car(clientId, brand, model, plateNumber, year));
     }
 
-    public Car updateCar(Long id, String brand, String model, String plateNumber, int year) {
+    public synchronized Car updateCar(Long id, String brand, String model, String plateNumber, int year) {
         Car car = carRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Car not found: " + id)
         );

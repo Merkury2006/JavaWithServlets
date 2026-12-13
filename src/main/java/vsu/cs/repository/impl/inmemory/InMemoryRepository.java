@@ -4,14 +4,16 @@ import vsu.cs.domain.Identifiable;
 import vsu.cs.repository.Repository;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public abstract class InMemoryRepository <T extends Identifiable<ID>, ID> implements Repository<T, ID> {
-    protected final Map<ID, T> storage = new LinkedHashMap<>();
+    protected final Map<ID, T> storage = Collections.synchronizedMap(new LinkedHashMap<>());
     private final Supplier<ID> idGenerator;
 
     public InMemoryRepository(Supplier<ID> idGenerator) {
@@ -34,7 +36,7 @@ public abstract class InMemoryRepository <T extends Identifiable<ID>, ID> implem
 
     @Override
     public List<T> findAll() {
-        return new ArrayList<>(storage.values());
+        return this.snapshot();
     }
 
     @Override
@@ -45,5 +47,17 @@ public abstract class InMemoryRepository <T extends Identifiable<ID>, ID> implem
     @Override
     public boolean existsById(ID id) {
         return storage.containsKey(id);
+    }
+
+    protected List<T> snapshot() {
+        synchronized (storage) {
+            return new ArrayList<>(storage.values());
+        }
+    }
+
+    protected boolean removeIf(Predicate<T> predicate) {
+        synchronized (storage) {
+            return storage.values().removeIf(predicate);
+        }
     }
 }

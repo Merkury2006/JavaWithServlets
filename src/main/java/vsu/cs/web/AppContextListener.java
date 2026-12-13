@@ -22,6 +22,7 @@ public class AppContextListener implements ServletContextListener {
     static final String CHANGELOG_PATH = "db/changelog/db.changelog-master.yaml";
 
     private DataSource dataSource;
+    private final EnvironmentConfigReader configReader = new EnvironmentConfigReader();
 
     public static AppContainer container(ServletContext context) {
         return (AppContainer) context.getAttribute(CONTAINER_ATTRIBUTE);
@@ -29,14 +30,26 @@ public class AppContextListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        DatabaseConfig config = new EnvironmentConfigReader().read();
+        AppContainer container = this.createContainer();
+        event.getServletContext().setAttribute(CONTAINER_ATTRIBUTE, container);
+    }
+
+    protected AppContainer createContainer() {
+        if ("memory".equalsIgnoreCase(this.storageMode())) {
+            return AppFactory.createInMemory();
+        }
+
+        DatabaseConfig config = this.configReader.read();
         DataSource ds = this.createDataSource(config);
         this.dataSource = ds;
 
         this.migrate(ds);
 
-        AppContainer container = AppFactory.createJdbc(ds);
-        event.getServletContext().setAttribute(CONTAINER_ATTRIBUTE, container);
+        return AppFactory.createJdbc(ds);
+    }
+
+    protected String storageMode() {
+        return this.configReader.storageMode();
     }
 
     @Override

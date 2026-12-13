@@ -130,14 +130,14 @@ public final class AppFactory {
             @Override public boolean deleteByWorkOrderId(Long id) { return delegate.deleteByWorkOrderId(id); }
 
             @Override
-            public WorkOrderItem save(WorkOrderItem item) {
+            public synchronized WorkOrderItem save(WorkOrderItem item) {
                 WorkOrderItem saved = delegate.save(item);
                 this.recalculateTotal(item.getWorkOrderId(), orderRepository, delegate);
                 return saved;
             }
 
             @Override
-            public boolean deleteById(Long id) {
+            public synchronized boolean deleteById(Long id) {
                 Optional<WorkOrderItem> item = delegate.findById(id);
                 boolean deleted = delegate.deleteById(id);
                 if (deleted) {

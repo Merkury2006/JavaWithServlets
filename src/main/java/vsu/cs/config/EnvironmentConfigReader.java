@@ -13,13 +13,16 @@ public final class EnvironmentConfigReader {
     static final String USER_VARIABLE = "DB_USER";
     static final String PASSWORD_VARIABLE = "DB_PASSWORD";
     static final String MAX_POOL_SIZE_VARIABLE = "DB_MAX_POOL_SIZE";
+    static final String STORAGE_VARIABLE = "APP_STORAGE";
 
     static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/autoService";
     static final String DEFAULT_USER = "autoService";
     static final String DEFAULT_PASSWORD = "autoService";
     static final int DEFAULT_MAX_POOL_SIZE = 10;
+    static final String DEFAULT_STORAGE = "jdbc";
 
     private final Path dotEnvPath;
+    private Map<String, String> environment;
 
     public EnvironmentConfigReader() {
         this(Path.of(".env"));
@@ -33,10 +36,22 @@ public final class EnvironmentConfigReader {
         return this.read(this.loadEnvironment());
     }
 
+    public String storageMode() {
+        return this.storageMode(this.loadEnvironment());
+    }
+
+    String storageMode(Map<String, String> environment) {
+        Objects.requireNonNull(environment, "Окружение не может быть null");
+        return valueOrDefault(environment, STORAGE_VARIABLE, DEFAULT_STORAGE);
+    }
+
     Map<String, String> loadEnvironment() {
-        Map<String, String> merged = new HashMap<>(readDotEnv(dotEnvPath));
-        merged.putAll(System.getenv());
-        return merged;
+        if (this.environment == null) {
+            Map<String, String> merged = new HashMap<>(readDotEnv(dotEnvPath));
+            merged.putAll(System.getenv());
+            this.environment = merged;
+        }
+        return this.environment;
     }
 
     DatabaseConfig read(Map<String, String> environment) {

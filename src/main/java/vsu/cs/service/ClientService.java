@@ -19,7 +19,7 @@ public class ClientService {
         return clientRepository.save(new Client(fullName, phone, email));
     }
 
-    public Client updateClient(Long id, String fullName, String phone, String email) {
+    public synchronized Client updateClient(Long id, String fullName, String phone, String email) {
         Client client = clientRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Client not found: " + id)
         );
