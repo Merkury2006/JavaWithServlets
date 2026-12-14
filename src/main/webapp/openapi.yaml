@@ -1,0 +1,632 @@
+openapi: 3.0.3
+info:
+  title: Auto Service API
+  version: 1.0.0
+  description: |
+    Управление автосервисом: клиенты, машины, заказ-наряды и позиции работ.
+    Общение — только JSON, без фронтенда. Базовый URL зависит от способа запуска:
+    `http://localhost:8080` (Tomcat, контекст `/`) или `http://localhost:8080/autoservice`.
+servers:
+  - url: http://localhost:8080
+    description: локальный Tomcat
+
+tags:
+  - name: Health
+  - name: Clients
+  - name: Cars
+  - name: Orders
+
+paths:
+  /api/ping:
+    get:
+      tags: [Health]
+      summary: Проверка живости
+      responses:
+        '200':
+          description: Приложение запущено
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/clients:
+    get:
+      tags: [Clients]
+      summary: Список клиентов
+      responses:
+        '200':
+          description: Массив клиентов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientResponse'
+    post:
+      tags: [Clients]
+      summary: Создать клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientRequest'
+      responses:
+        '201':
+          description: Клиент создан
+          headers:
+            Location:
+              description: Ссылка на созданного клиента
+              schema:
+                type: string
+                example: /api/clients/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/clients/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Clients]
+      summary: Клиент по id
+      responses:
+        '200':
+          description: Клиент
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Clients]
+      summary: Обновить клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientRequest'
+      responses:
+        '200':
+          description: Обновлённый клиент
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Clients]
+      summary: Удалить клиента каскадно
+      description: Вместе с клиентом удаляются его машины, заказы и позиции.
+      responses:
+        '204':
+          description: Удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/clients/{id}/cars:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Clients]
+      summary: Машины клиента
+      responses:
+        '200':
+          description: Массив машин
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CarResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/cars:
+    get:
+      tags: [Cars]
+      summary: Список машин
+      responses:
+        '200':
+          description: Массив машин
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CarResponse'
+    post:
+      tags: [Cars]
+      summary: Создать машину
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCarRequest'
+      responses:
+        '201':
+          description: Машина создана
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /api/cars/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/cars/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Cars]
+      summary: Машина по id
+      responses:
+        '200':
+          description: Машина
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Cars]
+      summary: Обновить машину
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCarRequest'
+      responses:
+        '200':
+          description: Обновлённая машина
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Cars]
+      summary: Удалить машину каскадно
+      responses:
+        '204':
+          description: Удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/cars/{id}/orders:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Cars]
+      summary: Заказы машины
+      responses:
+        '200':
+          description: Массив заказов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkOrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders:
+    get:
+      tags: [Orders]
+      summary: Список заказов
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Фильтр по статусу
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+      responses:
+        '200':
+          description: Массив заказов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Orders]
+      summary: Создать заказ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Заказ создан
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /api/orders/1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Orders]
+      summary: Заказ по id
+      responses:
+        '200':
+          description: Заказ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Orders]
+      summary: Удалить заказ каскадно
+      responses:
+        '204':
+          description: Удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Orders]
+      summary: Сменить статус заказа
+      description: |
+        Разрешённые переходы:
+        `NEW -> IN_PROGRESS`, `NEW -> CANCELLED`,
+        `IN_PROGRESS -> DONE`, `IN_PROGRESS -> CANCELLED`.
+        `DONE` и `CANCELLED` — терминальные.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeStatusRequest'
+      responses:
+        '200':
+          description: Заказ с новым статусом
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/orders/{id}/items:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Orders]
+      summary: Позиции заказа
+      responses:
+        '200':
+          description: Массив позиций
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkOrderItemResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Orders]
+      summary: Добавить позицию
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddOrderItemRequest'
+      responses:
+        '201':
+          description: Позиция создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrderItemResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/orders/{id}/items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    delete:
+      tags: [Orders]
+      summary: Удалить позицию
+      responses:
+        '204':
+          description: Удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Недопустимое состояние
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: { Client not found: 5 }
+
+    OrderStatus:
+      type: string
+      enum: [NEW, IN_PROGRESS, DONE, CANCELLED]
+
+    ClientResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        fullName:
+          type: string
+          example: Иван Петров
+        phone:
+          type: string
+          nullable: true
+          example: '+79990001122'
+        email:
+          type: string
+          nullable: true
+          example: ivan@mail.ru
+
+    CarResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        clientId:
+          type: integer
+          format: int64
+          example: 1
+        brand:
+          type: string
+          example: Lada
+        model:
+          type: string
+          example: Vesta
+        plateNumber:
+          type: string
+          nullable: true
+          example: А123ВС77
+        year:
+          type: integer
+          example: 2020
+
+    WorkOrderResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        carId:
+          type: integer
+          format: int64
+          example: 1
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-01-02T03:04:05'
+        totalPrice:
+          type: number
+          format: double
+          example: 2000.0
+
+    WorkOrderItemResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        workOrderId:
+          type: integer
+          format: int64
+          example: 1
+        description:
+          type: string
+          example: Замена масла
+        price:
+          type: number
+          format: double
+          example: 1000.0
+        quantity:
+          type: integer
+          example: 2
+        subtotal:
+          type: number
+          format: double
+          example: 2000.0
+
+    CreateClientRequest:
+      type: object
+      required: [fullName]
+      properties:
+        fullName:
+          type: string
+          example: Иван Петров
+        phone:
+          type: string
+          nullable: true
+          example: '+79990001122'
+        email:
+          type: string
+          nullable: true
+          example: ivan@mail.ru
+
+    UpdateClientRequest:
+      type: object
+      required: [fullName]
+      properties:
+        fullName:
+          type: string
+          example: Иван Сидоров
+        phone:
+          type: string
+          nullable: true
+          example: '+79990003344'
+        email:
+          type: string
+          nullable: true
+          example: ivan2@mail.ru
+
+    CreateCarRequest:
+      type: object
+      required: [clientId, brand, model, year]
+      properties:
+        clientId:
+          type: integer
+          format: int64
+          example: 1
+        brand:
+          type: string
+          example: Lada
+        model:
+          type: string
+          example: Vesta
+        plateNumber:
+          type: string
+          nullable: true
+          example: А123ВС77
+        year:
+          type: integer
+          example: 2020
+
+    UpdateCarRequest:
+      type: object
+      required: [brand, model, year]
+      properties:
+        brand:
+          type: string
+          example: Kia
+        model:
+          type: string
+          example: Rio
+        plateNumber:
+          type: string
+          nullable: true
+          example: В456ЕК77
+        year:
+          type: integer
+          example: 2021
+
+    CreateOrderRequest:
+      type: object
+      required: [carId]
+      properties:
+        carId:
+          type: integer
+          format: int64
+          example: 1
+
+    ChangeStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+
+    AddOrderItemRequest:
+      type: object
+      required: [description, price, quantity]
+      properties:
+        description:
+          type: string
+          example: Замена масла
+        price:
+          type: number
+          format: double
+          example: 1000.0
+        quantity:
+          type: integer
+          example: 2

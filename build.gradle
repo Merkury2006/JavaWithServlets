@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'war'
 }
 
 group = 'vsu.cs'
@@ -17,13 +18,20 @@ ext {
     testcontainersVersion = '1.21.4'
     junitVersion = '5.10.2'
     mockitoVersion = '5.20.0'
+    servletApiVersion = '6.0.0'
+    jacksonVersion = '2.18.2'
 }
 
 dependencies {
+    providedCompile "jakarta.servlet:jakarta.servlet-api:${servletApiVersion}"
+
     implementation "org.postgresql:postgresql:${postgresqlVersion}"
     implementation "org.liquibase:liquibase-core:${liquibaseVersion}"
     implementation "com.zaxxer:HikariCP:${hikariVersion}"
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
 
+    testImplementation "jakarta.servlet:jakarta.servlet-api:${servletApiVersion}"
     testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
     testImplementation "org.mockito:mockito-core:${mockitoVersion}"
     testImplementation "org.mockito:mockito-junit-jupiter:${mockitoVersion}"
@@ -38,4 +46,8 @@ test {
 
 application {
     mainClass = 'vsu.cs.Main'
+}
+
+war {
+    archiveFileName = 'autoservice.war'
 }

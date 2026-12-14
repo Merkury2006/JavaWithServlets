@@ -20,7 +20,10 @@ import vsu.cs.repository.impl.jdbc.JdbcCarRepository;
 import vsu.cs.repository.impl.jdbc.JdbcClientRepository;
 import vsu.cs.repository.impl.jdbc.JdbcWorkOrderItemRepository;
 import vsu.cs.repository.impl.jdbc.JdbcWorkOrderRepository;
-import vsu.cs.service.*;
+import vsu.cs.service.CarService;
+import vsu.cs.service.ClientService;
+import vsu.cs.service.WorkOrderItemService;
+import vsu.cs.service.WorkOrderService;
 
 import javax.sql.DataSource;
 import java.util.List;
@@ -127,14 +130,14 @@ public final class AppFactory {
             @Override public boolean deleteByWorkOrderId(Long id) { return delegate.deleteByWorkOrderId(id); }
 
             @Override
-            public WorkOrderItem save(WorkOrderItem item) {
+            public synchronized WorkOrderItem save(WorkOrderItem item) {
                 WorkOrderItem saved = delegate.save(item);
                 this.recalculateTotal(item.getWorkOrderId(), orderRepository, delegate);
                 return saved;
             }
 
             @Override
-            public boolean deleteById(Long id) {
+            public synchronized boolean deleteById(Long id) {
                 Optional<WorkOrderItem> item = delegate.findById(id);
                 boolean deleted = delegate.deleteById(id);
                 if (deleted) {

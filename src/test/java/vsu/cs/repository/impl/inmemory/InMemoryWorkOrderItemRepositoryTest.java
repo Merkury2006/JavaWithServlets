@@ -6,7 +6,8 @@ import vsu.cs.domain.WorkOrderItem;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InMemoryWorkOrderItemRepositoryTest {
 

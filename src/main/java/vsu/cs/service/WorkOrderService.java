@@ -56,7 +56,7 @@ public class WorkOrderService {
         workOrderRepository.deleteById(id);
     }
 
-    public WorkOrder changeStatus(Long workOrderId, OrderStatus newStatus) {
+    public synchronized WorkOrder changeStatus(Long workOrderId, OrderStatus newStatus) {
         WorkOrder order = workOrderRepository.findById(workOrderId).orElseThrow(
                 () -> new EntityNotFoundException("Work order not found: " + workOrderId)
         );

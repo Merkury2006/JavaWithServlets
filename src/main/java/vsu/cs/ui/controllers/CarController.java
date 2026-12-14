@@ -23,6 +23,7 @@ public class CarController {
                 .add("all","List all", this::listAll)
                 .add("by-client","List by client", this::listByClient)
                 .add("create","Create", this::create)
+                .add("update","Update", this::update)
                 .add("delete","Delete (cascade)", this::delete)
                 .run();
     }
@@ -54,6 +55,16 @@ public class CarController {
         int year = io.readInt("Year: ");
         Car created = facade.create(clientId, brand, model, plate, year);
         System.out.println("Created: " + DtoMapper.toResponse(created));
+    }
+
+    private void update() {
+        Long id = io.readLong("Car id: ");
+        String brand = io.readLine("Brand: ");
+        String model = io.readLine("Model: ");
+        String plate = io.readLine("Plate number: ");
+        int year = io.readInt("Year: ");
+        Car updated = facade.update(id, brand, model, plate, year);
+        System.out.println("Updated: " + DtoMapper.toResponse(updated));
     }
 
     private void delete() {

@@ -15,11 +15,11 @@ public class InMemoryWorkOrderRepository extends InMemoryRepository<WorkOrder, L
 
     @Override
     public List<WorkOrder> findByCarId(Long id) {
-        return this.storage.values().stream().filter(order -> Objects.equals(order.getCarId(), id)).toList();
+        return this.snapshot().stream().filter(order -> Objects.equals(order.getCarId(), id)).toList();
     }
 
     @Override
     public List<WorkOrder> findByStatus(OrderStatus status) {
-        return this.storage.values().stream().filter(order -> order.getStatus().equals(status)).toList();
+        return this.snapshot().stream().filter(order -> order.getStatus().equals(status)).toList();
     }
 }

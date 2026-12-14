@@ -21,6 +21,7 @@ public class HikariDataSourceFactoryTest {
 
         assertEquals(15, hikariDs.getMaximumPoolSize());
         assertEquals("jdbc:postgresql://localhost:5432/test", hikariDs.getJdbcUrl());
+        assertEquals("org.postgresql.Driver", hikariDs.getDriverClassName());
         assertEquals("user", hikariDs.getUsername());
 
         hikariDs.close();
